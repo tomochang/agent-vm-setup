@@ -9,9 +9,9 @@ description: "Record failures in the ledger and close repeats with structural me
 
 ## Record every failure in the same session
 
-- Record every failure with `python3 the setup tools directory/failure_ledger.py add <signature> <note>` in the session where it happens. Failures include the operator's corrections, your own caught errors and Foreman or Codex catches.
+- Record every failure with `python3 the setup tools directory/learning_ledger.py add-failure <signature> <note>` in the session where it happens. Failures include the operator's corrections, your own caught errors and Foreman or Codex catches. (The unified learning ledger supersedes the older failure-only ledger; `failure_ledger.py`, where present, is the legacy CLI for the failure side.)
 
-- Reuse an existing signature for the same kind of failure. Run `python3 the setup tools directory/failure_ledger.py list` to see the signatures already in use.
+- Reuse an existing signature for the same kind of failure. Run `python3 the setup tools directory/learning_ledger.py list` to see the signatures already in use.
 
 - Read the full procedure in records repo `docs/infra/failure-ledger.md` when you need the record behind these steps.
 
@@ -19,11 +19,11 @@ description: "Record failures in the ledger and close repeats with structural me
 
 - Treat the task as unfinished on the second occurrence of a signature until a structural mechanism exists. A mechanism is a checker, a gate, or a template or checklist change, never a lesson in memory alone.
 
-- Record the mechanism with `python3 the setup tools directory/failure_ledger.py resolve <signature> <mechanism>`.
+- Record the mechanism with `python3 the setup tools directory/learning_ledger.py resolve <signature> <mechanism>`.
 
 - Escalate to the operator with the reason when a mechanism cannot be built, instead of leaving the repeat open.
 
-- Know that HEARTBEAT runs `python3 the setup tools directory/failure_ledger.py check` every cycle and surfaces any unresolved repeat until it closes.
+- Know that HEARTBEAT runs `python3 the setup tools directory/learning_ledger.py check` every cycle and surfaces any unresolved repeat until it closes.
 
 ## Name every new mechanism in records repo
 

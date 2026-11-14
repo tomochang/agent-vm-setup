@@ -24,6 +24,8 @@ prints the whole log for a section request.
 Usage:
   sot_read.py full [--file PATH]          # default: records/private/todo.md
   sot_read.py log <item-id> [--file PATH] # default: records/private/todo_log.md
+  sot_read.py waiting [--file PATH]       # only entries in a waiting_* state,
+                                          # with their section headings
 
 `full` writes the file byte-for-byte to stdout and its sha256 + byte
 count to stderr. Python 3 stdlib only.
@@ -141,6 +143,57 @@ def cmd_log(item_id, path):
     return 0
 
 
+WAITING_STATES = ("waiting_external", "waiting_precondition", "waiting_user")
+ENTRY_RE = re.compile(r"^- \[[ x]\] ")
+STATE_RE = re.compile(r"状態:\s*(waiting_external|waiting_precondition|waiting_user)\b")
+
+
+def cmd_waiting(path):
+    """Print only the entries whose state line carries a waiting_* state,
+    each preceded by its current section heading. An entry is the checkbox
+    line plus the following two lines (the unified 3-line format).
+    Classification passes read this extract plus per-item log sections;
+    the full todo is read only before landing an edit or when the
+    classification stays ambiguous. (In the deployment this came from,
+    the extract measured 57.5KB against the full file's 96.2KB.)"""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            lines = fh.read().splitlines()
+    except OSError as e:
+        print("ERROR: cannot read %s: %s" % (path, e), file=sys.stderr)
+        return 1
+    out = []
+    section = None
+    shown_section = None
+    total = 0
+    kept = 0
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("#"):
+            section = line
+            i += 1
+            continue
+        if ENTRY_RE.match(line):
+            total += 1
+            block = lines[i:i + 3]
+            state_line = block[1] if len(block) > 1 else ""
+            if STATE_RE.search(state_line):
+                kept += 1
+                if section is not None and section != shown_section:
+                    out.append(section)
+                    shown_section = section
+                out.extend(block)
+                out.append("")
+            i += 3
+            continue
+        i += 1
+    sys.stdout.write("\n".join(out))
+    print("waiting_entries=%d total_entries=%d file=%s" % (kept, total, path),
+          file=sys.stderr)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -149,9 +202,14 @@ def main(argv=None):
     p_log = sub.add_parser("log", help="print only one item's log section")
     p_log.add_argument("item_id")
     p_log.add_argument("--file", default=DEFAULT_LOG)
+    p_waiting = sub.add_parser(
+        "waiting", help="print only entries in a waiting_* state")
+    p_waiting.add_argument("--file", default=DEFAULT_TODO)
     args = ap.parse_args(argv)
     if args.cmd == "full":
         return cmd_full(args.file)
+    if args.cmd == "waiting":
+        return cmd_waiting(args.file)
     return cmd_log(args.item_id, args.file)
 
 

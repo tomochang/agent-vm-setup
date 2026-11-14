@@ -17,13 +17,14 @@ tool hardcodes a source-system path, the override is listed.
 | `improvement-scout/` | Collect improvement signals (incl. stale todo rows) for the improvement loop. | `RECORDS_DIR`, `FAILURE_LEDGER`, `HANDOFF_DIR`, `ITEMS_DIR`, `TODO_FILE` |
 | `mechanism-coverage/` | Every repo/research mechanism must be named in a landed records doc. | `AGENT_VM_ROOT`, `RECORDS_DIR` |
 | `receipt-lib/` | Receipt classification library (company-card statement matching). Used by the `sride-receipts` / `uber-receipts` skills. | — |
-| `sot-read/` | Read the records todo file / log efficiently. | `RECORDS_DIR`, `TODO_FILE`, `TODO_LOG_FILE` |
+| `sot-read/` | Read the records todo file / log efficiently: full file, one item's log section, or a `waiting` extract (only waiting-state entries, for cheap classification reads). | `RECORDS_DIR`, `TODO_FILE`, `TODO_LOG_FILE` |
 | `source-mirror/` | Byte-compare VM tool copies against the records mirror. | `--mirror-root`, `--workspace` |
 | `spend-governor/` | Meter CLI spend (weighted units) against a daily cap. Copy `spend-governor.json.example` to `spend-governor.json` and re-derive the cap from your own rolling average; do not keep the example numbers. Ships with its `cache_caller_report.py` dependency; `usage_report` is resolved from `../usage-report/`. | `--config`, `--projects` |
 | `usage-report/` | Aggregate token usage from CLI session logs. | `--projects`, `--codex` |
 | `watchers/` | `chat-watch.sh.template`: poll one Beeper chat and wake the agent on a counterpart post. Copy per chat and set `WATCH_CHAT_ID`, `WATCH_STATE_FILE`, `OPERATOR_SENDER_PREFIX`, `BEEPER_API_DIR`. The worker that receives the wake payload relays posts verbatim — no summary or interpretation on the relay path. | See `watchers/README.md` |
 
 Already in this repo (not duplicated here): `beeper/` (launch, OAuth,
-liveness, API, CDP driver), `health/` (failure ledger, health-loop
+liveness, API, CDP driver), `health/` (learning ledger, health-loop
 templates), `todo/` (format, checker, job patterns), `workflows/`
-(watchers, gates, handoff, improvement loop).
+(watchers, gates, handoff, improvement loop, hook-gated jobs,
+bypass window).

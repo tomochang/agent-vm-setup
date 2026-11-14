@@ -26,7 +26,7 @@ OUT2="$("$HERE/bootstrap-check.sh" 2>&1)" && { exit 0; }
 # check's name before the colon), then surface the failing lines
 echo "$OUT2" | grep '^FAIL' | while IFS= read -r line; do
   sig="$(printf '%s' "$line" | sed 's/^FAIL *//; s/:.*//; s/[^a-zA-Z0-9]/-/g' | tr 'A-Z' 'a-z')"
-  [ -n "$sig" ] && python3 "$HERE/failure_ledger.py" add "health-$sig" "$line" >/dev/null 2>&1 || true
+  [ -n "$sig" ] && python3 "$HERE/learning_ledger.py" add-failure "health-$sig" "$line" >/dev/null 2>&1 || true
 done
 echo "health: FAILING after bootstrap"
 echo "$OUT2" | grep -E '^(FAIL|WARN)' || echo "$OUT2"

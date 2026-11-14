@@ -28,9 +28,19 @@ Supporting mechanisms (in `health/` and `templates/`):
 - **Health loop** — a check script (reports only), a bootstrap script
   (idempotently restores everything a VM replacement wipes), run on a
   30-minute cycle: ping → check → bootstrap → surface failures.
-- **Failure ledger** — every failure is logged with a signature; a second
-  occurrence of the same signature must become a mechanism (a check, a
-  rule, a script), never just a fix in place.
+- **Learning ledger** — one active ledger for failures and praised
+  patterns: every failure is logged with a signature, and a second
+  occurrence of the same signature must become a mechanism (a check,
+  a rule, a script), never just a fix in place; a pattern praised
+  twice must be promoted into a skill or checklist. Closed items are
+  archived to a log, so the active file holds only what still needs
+  a hand. (Supersedes the older failure-only ledger in `health/`.)
+- **Hook-gated jobs** — jobs whose usual outcome is "nothing changed"
+  don't start an agent on a clock: a poll script decides, and the
+  agent wakes only on change (an activity watermark for the inbox
+  sync, a failing-set fingerprint for the health checks). Measured
+  in production: no-change windows cost zero tokens, and all-in
+  daily input fell ~55%. See `workflows/hook-gated-jobs.md`.
 - **Restart survival** — VM replacements wipe everything outside the
   home directory, and an agent that loses its tools and rules that way
   reads from outside as "gone silent". The model — home-only
@@ -78,13 +88,13 @@ SETUP.md          the runbook a Muse executes (start here)
 OPERATOR.md       who the author is, and the approval envelope for author-guided support
 beeper/           launch script (headless X + a11y), OAuth setup, liveness
 google/           connecting Google Drive and Chat: the auth model, cooperative connect workflows, premise checks
-health/           failure ledger + health-loop templates
+health/           learning ledger (+ the superseded failure ledger) + health-loop templates
 healthchecks/     dead man's switch pattern (ping wiring + judge)
 templates/        AGENTS.md core rules, coordination protocol, cron patterns
 todo/             the todo system: 3-line format, state model, the two jobs, format checker
 skills/           the skill system: 45 loadable rule bodies + the skill-map pattern (see skills/README.md index)
 tools/            operator tools: coverage checks, watchers, spend governor, receipt library (see tools/README.md)
-workflows/        watchers, landing gates, worker handoff, improvement loop
+workflows/        watchers, landing gates, worker handoff, improvement loop, hook-gated jobs, bypass window
 ```
 
 ## Principles worth stealing even if you take nothing else

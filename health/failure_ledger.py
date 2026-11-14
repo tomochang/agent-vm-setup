@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Failure ledger — two occurrences of the same failure force a mechanism.
 
+SUPERSEDED by learning_ledger.py (same directory): one unified
+ledger for failures and praised patterns, with closed items archived
+to a log. This file is kept for its original CLI and for setups
+already wired to it; new setups should use learning_ledger.py.
+
 Standard library only. See health/ and SETUP.md Phase 5 for how the
 ledger is wired into the health loop.
 

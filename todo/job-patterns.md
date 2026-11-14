@@ -17,7 +17,12 @@ there. Its whole job is classification on evidence:
 
 1. **Preflight.** A cheap script verdict first: if nothing changed
    since the last run's watermark, exit immediately — no reads, no
-   report. The full pass is the exception, not the default.
+   report. The full pass is the exception, not the default. On a
+   platform with event hooks, this preflight becomes the gate
+   itself: the script polls and an agent wakes only on new
+   activity — see
+   [../workflows/hook-gated-jobs.md](../workflows/hook-gated-jobs.md),
+   pattern A (including the wake dedupe guard and the safety sweep).
 2. **Read the todo in full** before classifying anything. A snippet
    or a grep is a shallow read, and shallow reads misclassify.
 3. **Classify new work** into the state model: executable now →

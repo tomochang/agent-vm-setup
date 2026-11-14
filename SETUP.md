@@ -189,11 +189,20 @@ reporting, persistence) that the phases below assume.
    relying on sudo's environment. The channel it surfaces on is your
    normal chat with the human — on an agent platform the job's
    non-empty output is the message (on plain cron, pipe it to your
-   own notifier; cron mail is not a chat).
-4. Initialize `health/failure_ledger.py` next to its JSONL log; add a
-   30-minute check job that runs its `check` and surfaces the output
-   only when it exits non-zero (`ok: false`) — the JSON it prints on
-   success is for the job to consume, not to forward.
+   own notifier; cron mail is not a chat). Once this runs as an
+   agent job, prefer the hook-gated form
+   (`workflows/hook-gated-jobs.md`, pattern B): the checks and the
+   self-heal are scripts, so let a poll script run them and wake an
+   agent only when the *set* of failing checks changes. Keep this
+   cron form — disabled, not deleted — as the revert path.
+4. Initialize `health/learning_ledger.py` next to its JSONL log
+   (it supersedes `failure_ledger.py`, which stays for its old CLI);
+   add a 30-minute check job that runs its `check` and surfaces the
+   output only when it exits non-zero (`ok: false`) — the JSON it
+   prints on success is for the job to consume, not to forward.
+   The same hook-gating applies: the health poll script above can
+   run the ledger's `check` script-side and include its verdict in
+   the wake decision.
 5. Add an auto-pull job (~30 min) for the records repo: `git fetch`
    and `git pull --no-rebase --no-edit` as separate steps; silent
    unless the tree is dirty or a pull conflicts.
@@ -239,7 +248,11 @@ reporting, persistence) that the phases below assume.
    run `todo/todo_consistency.py check --base origin/main` before any
    landing that touches the file. Schedule the two jobs from
    `todo/job-patterns.md` (~30 min each): inbox sync, then
-   auto-advance.
+   auto-advance. The inbox sync is the canonical candidate for
+   hook-gating (`workflows/hook-gated-jobs.md`, pattern A): its
+   preflight is already a script verdict, so on a platform with
+   event hooks let the script poll and wake the agent only on new
+   activity; keep the cron — disabled — as the fallback.
 2. **Skills.** Create `skills/` in the records repo. Move any
    procedure longer than a few lines out of the resident file into a
    `SKILL.md` (see `skills/README.md` for the format and authoring
